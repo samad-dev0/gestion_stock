@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-success fw-bold">Catégories</h2>
+    <a href="{% url 'category-add' %}" class="btn btn-success fw-bold"><i class="bi bi-plus-circle me-1"></i> Nouvelle Catégorie</a>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush rounded-4">
+            {% for category in categories %}
+            <li class="list-group-item d-flex justify-content-between align-items-center p-3">
+                <span class="fw-bold">{{ category.nom }}</span>
+                <div>
+                    <a href="{% url 'category-edit' category.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'category-delete' category.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                </div>
+            </li>
+            {% empty %}
+            <li class="list-group-item p-4 text-center text-muted">Aucune catégorie existante.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

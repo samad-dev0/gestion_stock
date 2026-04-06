@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport Financier - Impression</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+
+        .print-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .table th {
+            background-color: #f8f9fa !important;
+        }
+
+        @media print {
+            .no-print {
+                display: none;
+            }
+
+            body {
+                padding: 0;
+            }
+
+            .print-container {
+                padding: 0;
+                max-width: 100%;
+                border: none;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="print-container border rounded shadow-sm my-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-5 border-bottom pb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Rapport de Ventes de samad</h2>
+                <p class="text-muted mb-0">Bilan des encaissements / Sorties de caisse</p>
+            </div>
+            <div class="text-end">
+                <p class="mb-0 fw-bold">Édité le : {% now "d F Y, H:i" %}</p>
+                <button class="btn btn-success no-print mt-2 shadow-sm" onclick="window.print()">Imprimer / PDF</button>
+            </div>
+        </div>
+
+        <div class="row mb-5 justify-content-center">
+            <div class="col-6">
+                <div class="p-4 bg-light rounded text-center border">
+                    <h5 class="text-uppercase text-muted fw-bold mb-3">Unités Vendues</h5>
+                    <h2 class="text-dark fw-bold mb-0">{{ quantites_vendues }} <span
+                            class="fs-5 fw-normal">unités</span></h2>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="p-4 bg-dark text-white rounded text-center shadow-sm">
+                    <h5 class="text-uppercase text-light fw-bold mb-3">Caisse Totale</h5>
+                    <h2 class="mb-0 text-success fw-bold">+ {{ total_ventes|floatformat:2 }} CFA</h2>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="fw-bold mb-3">Historique Détaillé des Ventes</h4>
+        <table class="table table-bordered align-middle">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Produit</th>
+                    <th class="text-center">Quantité</th>
+                    <th class="text-end">Prix Unitaire</th>
+                    <th class="text-end">Montant (CA)</th>
+                    <th class="text-end">Vendeur</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in ventes %}
+                <tr>
+                    <td>{{ v.date|date:"d-m-Y H:i" }}</td>
+                    <td class="fw-bold">{{ v.produit.nom }} <small class="text-muted">({{ v.produit.code }})</small>
+                    </td>
+                    <td class="text-center">{{ v.quantite }}</td>
+                    <td class="text-end text-muted">{{ v.prix_unitaire }} CFA</td>
+                    <td class="text-end fw-bold text-success">+ {{ v.montant_total }} CFA</td>
+                    <td class="text-end text-muted"><small>{{ v.utilisateur.username }}</small></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">Aucune vente n'a été réalisée.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="text-center text-muted mt-5" style="font-size: 0.85rem;">
+            <p>Document généré automatiquement.</p>
+        </div>
+    </div>
+</body>
+
+</html>

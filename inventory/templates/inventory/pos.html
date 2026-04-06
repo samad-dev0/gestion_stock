@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 text-success fw-bold"><i class="bi bi-cart-plus me-2"></i>Interface de Vente</h1>
+</div>
+
+<!-- Filtres et Recherche -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 rounded-4 p-2">
+            <div class="card-body">
+                <h6 class="text-muted fw-bold mb-3 small text-uppercase">Filtrer par Catégorie</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'pos-view' %}" class="btn btn-sm {% if not selected_category %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill px-3">
+                        Toutes
+                    </a>
+                    {% for cat in categories %}
+                    <a href="{% url 'pos-view' %}?category={{ cat.id }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="btn btn-sm {% if selected_category == cat.id|stringformat:'s' %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill px-3">
+                        {{ cat.nom }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <form method="get" class="card shadow-sm border-0 rounded-4 p-2 h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="search" class="form-control border-0 bg-transparent" placeholder="Rechercher par nom ou code barre..." value="{{ search_query|default:'' }}">
+                    {% if selected_category %}
+                        <input type="hidden" name="category" value="{{ selected_category }}">
+                    {% endif %}
+                    <button type="submit" class="btn btn-success rounded-pill px-4 ms-2">Rechercher</button>
+                    {% if search_query or selected_category %}
+                        <a href="{% url 'pos-view' %}" class="btn btn-outline-secondary rounded-pill ms-2"><i class="bi bi-x-lg"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Liste des Produits -->
+<div class="row g-4">
+    {% for product in products %}
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden product-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="badge bg-light text-success border-success border rounded-pill">{{ product.categorie.nom|default:"Sans catégorie" }}</span>
+                    <span class="text-muted small">Code: {{ product.code }}</span>
+                </div>
+                <h5 class="fw-bold mb-1">{{ product.nom }}</h5>
+                <div class="fs-4 fw-bold text-success mb-3">{{ product.prix_unitaire }} CFA</div>
+                
+                <div class="d-flex justify-content-between align-items-center mb-0">
+                    <span class="small text-muted">Stock : 
+                        {% if product.quantite < 5 %}
+                            <span class="text-danger fw-bold">{{ product.quantite }}</span>
+                        {% else %}
+                            <span class="text-success fw-bold">{{ product.quantite }}</span>
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <hr class="my-3 opacity-10">
+                
+                <form action="{% url 'cart-add' product.id %}" method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <div class="input-group input-group-sm w-50">
+                        <span class="input-group-text bg-light border-0">Qté</span>
+                        <input type="number" name="quantity" value="1" min="1" max="{{ product.quantite }}" class="form-control border-0 bg-light text-center fw-bold">
+                    </div>
+                    <button type="submit" class="btn btn-warning btn-sm fw-bold text-dark w-50 rounded-pill shadow-sm">
+                        <i class="bi bi-plus-circle me-1"></i> Ajouter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <div class="mb-3 text-muted"><i class="bi bi-search fs-1"></i></div>
+        <h5 class="text-muted">Aucun produit trouvé pour ces critères.</h5>
+        <a href="{% url 'pos-view' %}" class="btn btn-outline-success mt-2 rounded-pill">Voir tout le catalogue</a>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .product-card { transition: transform 0.2s, box-shadow 0.2s; }
+    .product-card:hover { transform: translateY(-5px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+</style>
+{% endblock %}

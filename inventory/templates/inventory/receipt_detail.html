@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reçu de Vente - {{ facture.id }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Courier New', Courier, monospace;
+            color: #000;
+        }
+
+        .receipt-container {
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 25px;
+            background: #fff;
+            border: 1px dashed #ccc;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            border-top: 1px dashed #000;
+            padding-top: 20px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        .table th,
+        .table td {
+            border: none;
+            padding: 5px 0;
+            font-size: 0.95rem;
+        }
+
+        .total-row {
+            border-top: 1px dashed #000;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                background: #fff;
+                padding: 0;
+                margin: 0;
+            }
+
+            .receipt-container {
+                border: none;
+                box-shadow: none;
+                width: 100%;
+                max-width: 100%;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="no-print container text-center mt-3">
+        <a href="{% url 'product-list' %}" class="btn btn-outline-success btn-sm me-2 fw-bold">Nouveau Magasin</a>
+        <button class="btn btn-success btn-sm fw-bold" onclick="window.print()">Imprimer le Reçu</button>
+    </div>
+
+    <div class="receipt-container mt-4">
+        <div class="receipt-header">
+            <h4 class="fw-bold mb-1">STOCK & VENTES samad</h4>
+            <p class="mb-0 small">Point de Vente - Reçu Client Samad</p>
+        </div>
+
+        <div class="mb-4">
+            <div class="d-flex justify-content-between small">
+                <span>N° Facture :</span>
+                <span class="fw-bold">{{ facture.id }}</span>
+            </div>
+            <div class="d-flex justify-content-between small">
+                <span>Date :</span>
+                <span>{{ facture.date|date:"d/m/Y H:i" }}</span>
+            </div>
+            <div class="d-flex justify-content-between small">
+                <span>Vendeur :</span>
+                <span>{{ facture.utilisateur.username }}</span>
+            </div>
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr class="border-bottom">
+                    <th class="text-start">Désignation</th>
+                    <th class="text-center">Qté</th>
+                    <th class="text-end">Montant</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in facture.lignes.all %}
+                <tr>
+                    <td class="text-start">{{ ligne.produit.nom }}</td>
+                    <td class="text-center">{{ ligne.quantite }}</td>
+                    <td class="text-end">{{ ligne.montant_total|floatformat:0 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="2" class="text-start pt-3">TOTAL NET :</td>
+                    <td class="text-end pt-3">{{ facture.total_montant|floatformat:0 }} CFA</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="receipt-footer">
+            <p class="mb-1 fw-bold text-uppercase">Merci de votre visite !</p>
+            <p class="mb-0 text-muted small">Les articles vendus ne sont ni repris ni échangés.</p>
+        </div>
+    </div>
+</body>
+
+</html>

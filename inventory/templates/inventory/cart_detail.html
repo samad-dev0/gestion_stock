@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-4 border-bottom">
+    <h1 class="h2 text-success fw-bold"><i class="bi bi-cart-fill me-2"></i>Mon Panier</h1>
+    <a href="{% url 'product-list' %}" class="btn btn-outline-success fw-bold rounded-pill">
+        <i class="bi bi-arrow-left me-1"></i> Retour au Magasin
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-muted">
+                            <tr>
+                                <th class="ps-4 fw-medium border-0 pt-3 pb-3">Produit</th>
+                                <th class="fw-medium border-0 pt-3 pb-3">Prix Unitaire</th>
+                                <th class="fw-medium border-0 pt-3 pb-3 text-center">Quantité</th>
+                                <th class="fw-medium border-0 pt-3 pb-3 text-end">Sous-total</th>
+                                <th class="text-end pe-4 fw-medium border-0 pt-3 pb-3"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart_items %}
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">{{ item.name }}</td>
+                                <td class="text-muted">{{ item.price }} CFA</td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border px-3 py-2 fs-6">{{ item.quantity }}</span>
+                                </td>
+                                <td class="text-end fw-bold">{{ item.subtotal|floatformat:2 }} CFA</td>
+                                <td class="text-end pe-4">
+                                    <a href="{% url 'cart-remove' item.id %}" class="btn btn-sm btn-outline-danger border-0">
+                                        <i class="bi bi-trash fs-5"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <div class="mb-3"><i class="bi bi-cart-x fs-1"></i></div>
+                                    Votre panier est vide.
+                                    <div class="mt-3">
+                                        <a href="{% url 'product-list' %}" class="btn btn-success fw-bold">Parcourir les produits</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if cart_items %}
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 p-4 sticky-top" style="top: 20px;">
+            <h4 class="fw-bold mb-4">Résumé de la vente</h4>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Nombre d'articles :</span>
+                <span class="fw-bold">{{ cart_items|length }}</span>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <span class="fs-5">Total à payer :</span>
+                <span class="fs-3 fw-bold text-success">{{ total|floatformat:2 }} CFA</span>
+            </div>
+            
+            <div class="d-grid gap-3">
+                <form action="{% url 'cart-validate' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-lg fw-bold w-100 shadow-sm rounded-pill">
+                        <i class="bi bi-check2-circle me-2"></i> VALIDER & ENCAISSER
+                    </button>
+                </form>
+                <div class="text-center text-muted small">
+                    <i class="bi bi-info-circle me-1"></i> La validation déduira les stocks et générera un reçu imprimable.
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

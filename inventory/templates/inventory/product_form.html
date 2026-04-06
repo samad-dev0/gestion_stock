@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row pt-3">
+    <div class="col-12 col-md-8 mx-auto">
+        <div class="card shadow-sm border-0 border-top border-success border-4 rounded-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 text-success fw-bold">
+                    {% if object %}Modifier le produit{% else %}Ajouter un produit au magasin{% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'product-list' %}" class="btn btn-light fw-medium">Annuler</a>
+                        <button type="submit" class="btn btn-success fw-bold px-4 shadow-sm">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

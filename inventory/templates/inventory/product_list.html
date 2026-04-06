@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-4">
+    <div>
+        <h1 class="h2 text-success fw-bold mb-1">Le Magasin</h1>
+        <p class="text-muted">Gérez les produits ou approvisionnez en quantité.</p>
+    </div>
+    <div>
+        <a href="{% url 'product-add' %}" class="btn btn-success fw-semibold shadow-sm"><i class="bi bi-plus-circle me-2"></i> Ajouter au Magasin</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-muted">
+                    <tr>
+                        <th class="ps-4 fw-medium border-0 pt-3 pb-3">Code</th>
+                        <th class="fw-medium border-0 pt-3 pb-3">Nom</th>
+                        <th class="fw-medium border-0 pt-3 pb-3">Catégorie</th>
+                        <th class="fw-medium border-0 pt-3 pb-3">Stock Actuel</th>
+                        <th class="fw-medium border-0 pt-3 pb-3 text-end">Prix Unitaire</th>
+                        {% if user.is_admin %}
+                        <th class="fw-medium border-0 pt-3 pb-3 text-end text-success">Valeur Total</th>
+                        <th class="fw-medium border-0 pt-3 pb-3 text-center">
+                            <a href="?sort={% if request.GET.sort == 'date_desc' %}date_asc{% else %}date_desc{% endif %}" class="text-decoration-none text-muted">
+                                Date d'ajout 
+                                {% if request.GET.sort == 'date_desc' %}<i class="bi bi-arrow-down"></i>{% elif request.GET.sort == 'date_asc' %}<i class="bi bi-arrow-up"></i>{% else %}<i class="bi bi-arrow-down-up"></i>{% endif %}
+                            </a>
+                        </th>
+                        {% endif %}
+                        <th class="text-center fw-medium border-0 pt-3 pb-3">Vendre</th>
+                        <th class="text-end pe-4 fw-medium border-0 pt-3 pb-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr class="{% if product.est_epuise %}bg-danger bg-opacity-10{% endif %}">
+                        <td class="ps-4 text-muted"><i class="bi bi-upc-scan me-2"></i>{{ product.code }}</td>
+                        <td class="fw-bold text-dark">{{ product.nom }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ product.categorie.nom|default:"-" }}</span></td>
+                        <td>
+                            {% if product.est_epuise %}
+                            <span class="badge bg-danger rounded-pill px-3 py-2 fw-bold shadow-sm"><i class="bi bi-x-circle me-1"></i> ÉPUISÉ</span>
+                            {% elif product.quantite < 5 %}
+                            <span class="text-warning fw-bold"><i class="bi bi-exclamation-circle me-1"></i>{{ product.quantite }} (Faible)</span>
+                            {% else %}
+                            <span class="text-success fw-bold"><i class="bi bi-check-circle me-1"></i>{{ product.quantite }} En stock</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end fw-semibold">{{ product.prix_unitaire }} CFA</td>
+                        {% if user.is_admin %}
+                        <td class="text-end fw-bold text-success">{{ product.valeur_stock }} CFA</td>
+                        <td class="text-center text-muted small">{{ product.date_ajout|date:"d/m/Y" }}</td>
+                        {% endif %}
+                        <td class="text-center">
+                            {% if not product.est_epuise %}
+                            <a href="{% url 'cart-add' product.id %}" class="btn btn-sm btn-warning fw-bold text-dark shadow-sm">
+                                <i class="bi bi-cart-plus me-1"></i> + Panier
+                            </a>
+                            {% else %}
+                            <button class="btn btn-sm btn-secondary disabled" disabled>Rupture</button>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <a href="{% url 'product-edit' product.pk %}" class="btn btn-sm btn-outline-primary shadow-sm"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'product-delete' product.pk %}" class="btn btn-sm btn-outline-danger shadow-sm ms-1"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if user.is_admin %}8{% else %}6{% endif %}" class="text-center py-5 text-muted">Aucun produit trouvé dans le magasin.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
